@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ayuda</title>
+  <style>
+    :root {
+      --cell-w: 140;
+      --cell-h: 90;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      grid-template-rows: repeat(var(--rows), 1fr);
+      width: 100vw;
+      height: 100vh;
+    }
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 3.3vw, 36px);
+      text-transform: lowercase;
+      animation: blink 0.08s steps(1, end) infinite;
+    }
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    const gridEl = document.getElementById('grid');
+
+    function computeGrid() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cellW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-w'));
+      const cellH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-h'));
+      const cols = Math.max(1, Math.ceil(w / cellW));
+      const rows = Math.max(1, Math.ceil(h / cellH));
+
+      gridEl.style.setProperty('--cols', cols);
+      gridEl.style.setProperty('--rows', rows);
+
+      const total = cols * rows;
+      const current = gridEl.children.length;
+      if (current < total) {
+        const frag = document.createDocumentFragment();
+        for (let i = current; i < total; i++) {
+          const d = document.createElement('div');
+          d.className = 'cell';
+          d.textContent = 'ayuda';
+          frag.appendChild(d);
+        }
+        gridEl.appendChild(frag);
+      } else if (current > total) {
+        for (let i = current - 1; i >= total; i--) gridEl.removeChild(gridEl.children[i]);
+      }
+    }
+
+    computeGrid();
+    window.addEventListener('resize', () => window.requestAnimationFrame(computeGrid));
+  </script>
+</body>
+</html>
+
